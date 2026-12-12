@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local config
+.env
+
+# Lichess dumps
+data/
+*.pgn
+*.zst
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
