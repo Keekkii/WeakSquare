@@ -4,7 +4,7 @@ Database: `weaksquare`. Indexes are defined in `api/app/db.py` and created when 
 
 ## Shared conventions
 
-- **Usernames** are lowercase wherever they are used as keys (`players._id`, `games.white`, `games.black`). The original casing is kept only in `players.display_name`.
+- **Usernames** are lowercase wherever they are used as keys (`players._id`, `games.white`, `games.black`). The original casing is kept for display in `games.white_display`/`black_display` and `players.display_name`.
 - **`time_control_category`** is `bullet`, `blitz`, `rapid` or `classical`. UltraBullet and Correspondence games are excluded; the importer must skip them.
 - **Openings** are keyed by `eco` code (e.g. `B20`). The opening name is for display only.
 - **Dates** are BSON dates in UTC.
@@ -18,6 +18,8 @@ One document per game. Move text is not stored for now.
   _id: "abcd1234",                  // Lichess game id, from the Site URL
   white: "player_one",
   black: "player_two",
+  white_display: "Player_One",      // original casing, source of players.display_name
+  black_display: "Player_Two",
   white_elo: 1543,
   black_elo: 1561,
   result: "1-0",                    // "1-0" | "0-1" | "1/2-1/2"
@@ -31,6 +33,8 @@ One document per game. Move text is not stored for now.
 ```
 
 Using the Lichess id as `_id` means importing the same game twice cannot create a duplicate.
+
+Filled by `importer/import_pgn.py` from a Lichess dump; see `importer/README.md`. `time_control_category` is derived from `TimeControl` with Lichess's rule (estimated seconds = initial + 40 × increment, thresholds from scalachess `Speed.scala`), not from `Event`.
 
 | Index | Used by |
 |---|---|
@@ -66,6 +70,8 @@ One document per player, with precomputed statistics.
 }
 ```
 
+Built from `games` by `importer/build_players.py`, one aggregation pipeline ending in `$merge` (`whenMatched: replace`), so it can be re-run at any time. `rating` and `display_name` come from the player's latest game. An opening only has the colors the player actually played it with.
+
 Statistics are embedded so a profile page needs one read, and counters can be updated in place with `$inc`. The document cannot grow without limit: there are 500 ECO codes, 4 time controls and 2 colors.
 
 **Indexes:** only the built-in `_id` index, because profiles are looked up by username.
@@ -95,3 +101,5 @@ The bucket comes from the rating of the player with the given `color`, so one ga
 | `(rating_bucket, time_control_category, eco, color)`, unique | Looking up one baseline, and loading all openings for a bucket and time control (uses the first two fields) |
 
 The unique constraint guarantees one baseline per key, so recomputing can safely upsert.
+
+Built from `games` by `importer/build_baselines.py` with `$merge` on the unique key. This aggregation is a temporary stand-in; in Phase 3 a nightly Spark job replaces it.

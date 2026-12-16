@@ -24,7 +24,7 @@ curl localhost:8000/health
 ## Layout
 
 - `api/`: FastAPI app; indexes are defined in `api/app/db.py`
-- `importer/`: PGN import script (placeholder)
+- `importer/`: PGN importer, players/baselines rebuild scripts, concurrency check; usage in `importer/README.md`
 - `loadtests/`: Locust tests (placeholder)
 - `results/`: benchmark outputs, committed
 - `data/`: local Lichess dumps, gitignored
