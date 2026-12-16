@@ -49,8 +49,9 @@ SKIP_MISSING_ELO = "missing_elo"
 VALID_RESULTS = frozenset({"1-0", "0-1", "1/2-1/2"})
 
 _TIME_CONTROL_RE = re.compile(r"^(\d+)\+(\d+)$")
-# https://lichess.org/<8-char id>, sometimes followed by more path.
-_SITE_RE = re.compile(r"^https?://lichess\.org/([A-Za-z0-9]{8})(?:[/?#].*)?$")
+# https://lichess.org/<8-char id> (older dumps) or https://lichess.org/game/<id>
+# (current dumps), possibly followed by more path.
+_SITE_RE = re.compile(r"^https?://lichess\.org/(?:game/)?([A-Za-z0-9]{8})(?:[/?#].*)?$")
 
 
 def categorize(time_control: str) -> str:

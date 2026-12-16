@@ -54,7 +54,8 @@ def test_header_parser_reads_every_game() -> None:
     with open_lines(str(FIXTURE)) as lines:
         blocks = list(iter_header_blocks(lines))
     assert len(blocks) == 17
-    assert blocks[0]["Site"] == "https://lichess.org/Abc12345"
+    assert blocks[0]["Site"] == "https://lichess.org/game/Abc12345"  # current format
+    assert blocks[1]["Site"] == "https://lichess.org/Quote001"  # older format
     assert blocks[1]["Opening"] == 'Petrov\'s Defense: "Classical" Attack'
     assert "Site" not in blocks[13]
 
