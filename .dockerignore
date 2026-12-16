@@ -1,0 +1,7 @@
+# Only used by builds whose context is the repository root (the importer).
+# Allow-list, so data/ (multi-GB Lichess dumps) never enters the build context.
+*
+!api/app
+!importer
+**/__pycache__
+**/*.py[cod]

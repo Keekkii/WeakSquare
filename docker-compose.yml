@@ -30,5 +30,23 @@ services:
       mongo:
         condition: service_healthy
 
+  # One-off tool, not started by `docker compose up` (profile "tools").
+  # Run: docker compose run --rm --build importer python -m importer.import_pgn ...
+  importer:
+    build:
+      context: .
+      dockerfile: importer/Dockerfile
+    profiles: ["tools"]
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    environment:
+      MONGO_URI: ${MONGO_URI}
+      MONGO_DB: ${MONGO_DB}
+    volumes:
+      - ./data:/srv/data
+      - ./results:/srv/results
+    depends_on:
+      mongo:
+        condition: service_healthy
+
 volumes:
   mongo_data:
