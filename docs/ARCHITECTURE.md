@@ -11,6 +11,19 @@ client ──> FastAPI (api) ──> MongoDB (mongo, single node)
 - `GET /health` pings MongoDB and returns 200, or 503 if it is unreachable.
 - MongoDB has no authentication, so its port is published on localhost only.
 
+## Data import
+
+```
+Lichess dump (.pgn.zst, URL or file) ──stream──> import_pgn ──insert_many──> games
+games ──aggregation + $merge──> players, baselines
+```
+
+- `importer/import_pgn.py` streams the dump over one HTTP connection, decompresses it on the fly with `zstandard`, and parses only the PGN headers. It stops after `--max-games` accepted games and closes the connection, so a 30 GB dump is never downloaded whole.
+- Games are written with `insert_many(ordered=False)` in batches (default 5000). Duplicate-key errors are ignored, so re-running an import is idempotent.
+- **Concurrency:** two importers on the same or overlapping sources cannot create duplicates, because `_id` is the Lichess game id and MongoDB enforces its uniqueness. `players` and `baselines` are recomputed from `games` as a whole and written with `$merge`, so concurrent or repeated rebuilds converge to the same result. `importer/check_concurrency.py` demonstrates both.
+- The importer is a Compose service with the `tools` profile, so `docker compose up` does not start it. It reuses the API's `app.db` for the client and indexes.
+- Each run saves its counts and throughput to `results/import_<timestamp>.json`.
+
 ## Planned
 
 | Phase | Adds |
