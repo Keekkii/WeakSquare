@@ -1,0 +1,18 @@
+{
+  "source": "data/sample.pgn",
+  "max_games": 200000,
+  "batch_size": 5000,
+  "games_read": 202229,
+  "accepted": 200000,
+  "inserted": 0,
+  "duplicates": 200000,
+  "skipped": {
+    "correspondence": 170,
+    "malformed": 25,
+    "ultrabullet": 2034
+  },
+  "duration_s": 16.06,
+  "games_per_sec": 12592.1,
+  "inserted_per_sec": 0.0,
+  "started_at": "2026-12-16T12:40:40+00:00"
+}
